@@ -11,9 +11,9 @@
  * Usage: npx ts-node scripts/seed-discounts.ts
  */
 
-import { PrismaClient } from '@prisma/client';
+import { createPrismaClient } from "../lib/prisma-client";
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 async function seedDiscounts() {
   try {

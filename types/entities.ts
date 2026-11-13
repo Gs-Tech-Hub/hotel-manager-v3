@@ -3,7 +3,7 @@
  * All domain model types derived from Strapi schema
  */
 
-import { Decimal } from '@prisma/client/runtime/library';
+import { Prisma } from "@prisma/client";
 
 // ==================== ADMIN & AUTH ====================
 
@@ -225,7 +225,7 @@ export interface IInventoryItem {
   quantity: number;
   reorderLevel: number;
   maxQuantity?: number | null;
-  unitPrice: number | string | Decimal; // Decimal from Prisma
+  unitPrice: number | string | Prisma.Decimal; // Prisma.Decimal from Prisma
   location?: string | null; // storage location
   supplier?: string | null;
   lastRestocked?: Date | null;
@@ -251,7 +251,7 @@ export interface IFoodItem {
   name: string;
   description?: string | null;
   image?: string | null;
-  price: number | string | Decimal; // Decimal from Prisma
+  price: number | string | Prisma.Decimal; // Prisma.Decimal from Prisma
   availability: boolean;
   foodTypeId: string;
   menuCategoryId: string;
@@ -282,7 +282,7 @@ export interface IDrink {
   name: string;
   description?: string | null;
   image?: string | null;
-  price: number | Decimal;
+  price: number | Prisma.Decimal;
   type?: string;
   availability: boolean;
   quantity: number;
@@ -356,7 +356,7 @@ export interface IPaymentDetail {
     name: string;
     description?: string;
     type: 'percentage' | 'fixed' | 'tiered';
-    value: number | string; // Decimal from Prisma
+    value: number | string; // Prisma.Decimal from Prisma
     maxUsagePerCustomer?: number;
     maxTotalUsage?: number;
     currentUsage: number;
@@ -578,10 +578,10 @@ export interface IEmployeeSummary {
   position?: string;
   employmentDate?: Date;
   salary: number;
-  debtShortage: number | string; // Decimal from Prisma
-  finesDebits: number | string; // Decimal from Prisma
-  orderDiscountTotal: number | string; // Decimal from Prisma
-  salaryAdvanced: number | string; // Decimal from Prisma
+  debtShortage: number | string; // Prisma.Decimal from Prisma
+  finesDebits: number | string; // Prisma.Decimal from Prisma
+  orderDiscountTotal: number | string; // Prisma.Decimal from Prisma
+  salaryAdvanced: number | string; // Prisma.Decimal from Prisma
   salaryAdvancedStatus: 'pending' | 'approved' | 'rejected' | 'settled';
   userId: string;
   createdAt: Date;
@@ -796,4 +796,4 @@ export interface ISpecialInfo {
   updatedAt: Date;
 }
 
-// Note: Decimal type from Prisma is imported via @prisma/client
+// Note: Prisma.Decimal type from Prisma is imported via @prisma/client

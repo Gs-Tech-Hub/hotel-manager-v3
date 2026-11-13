@@ -6,7 +6,7 @@ import { successResponse, errorResponse, getStatusCode } from '@/lib/api-respons
 import { ErrorCodes } from '@/lib/api-response';
 import { PERMISSIONS } from '@/lib/permissions';
 import { z } from 'zod';
-import { Decimal } from '@prisma/client/runtime/library';
+import { Prisma } from "@prisma/client";
 
 const SalaryPaymentSchema = z.object({
   employeeId: z.string().min(1),
@@ -118,9 +118,9 @@ export async function POST(request: NextRequest) {
       data: {
         userId: validated.employeeId,
         paymentDate: new Date(),
-        grossSalary: new Decimal(validated.amount),
-        deductions: new Decimal(0),
-        netSalary: new Decimal(validated.amount),
+        grossSalary: new Prisma.Decimal(validated.amount),
+        deductions: new Prisma.Decimal(0),
+        netSalary: new Prisma.Decimal(validated.amount),
         paymentMethod: validated.paymentMethod,
         status: 'completed',
         notes: validated.notes || null,
@@ -147,7 +147,7 @@ export async function POST(request: NextRequest) {
     console.error('[SalaryPayment POST]', error);
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        errorResponse(ErrorCodes.BAD_REQUEST, error.errors[0].message),
+        errorResponse(ErrorCodes.BAD_REQUEST, error.issues[0].message),
         { status: getStatusCode(ErrorCodes.BAD_REQUEST) }
       );
     }

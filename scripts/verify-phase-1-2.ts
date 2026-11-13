@@ -7,9 +7,9 @@
  * 3. All systems working together
  */
 
-import { PrismaClient } from "@prisma/client";
+import { createPrismaClient } from "../lib/prisma-client";
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 async function verifyPhase12() {
   console.log("═".repeat(70));

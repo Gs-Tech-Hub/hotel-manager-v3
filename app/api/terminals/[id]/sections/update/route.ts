@@ -143,7 +143,7 @@ export async function PUT(
 
     if (error instanceof z.ZodError) {
       const formattedErrors: Record<string, string[]> = {};
-      error.errors.forEach((err) => {
+      error.issues.forEach((err) => {
         const path = err.path.join('.');
         if (!formattedErrors[path]) {
           formattedErrors[path] = [];

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { Decimal } from '@prisma/client/runtime/library';
+import { Prisma } from "@prisma/client";
 import { prisma } from '@/lib/auth/prisma';
 import { successResponse, errorResponse, ErrorCodes } from '@/lib/api-response';
 import { extractUserContext } from '@/lib/user-context';
@@ -380,7 +380,7 @@ export async function POST(
     const updatedSession = await prisma.gameSession.update({
       where: { id: session.id },
       data: {
-        totalAmount: new Decimal(initialPrice),
+        totalAmount: new Prisma.Decimal(initialPrice),
         orderHeaderId: orderHeader.id,
       },
       include: {

@@ -7,7 +7,7 @@ import { ErrorCodes } from '@/lib/api-response';
 import { PERMISSIONS } from '@/lib/permissions';
 import { calculateEmployeeSalary, getOutstandingSalary } from '@/src/services/salary.service';
 import { z } from 'zod';
-import { Decimal } from '@prisma/client/runtime/library';
+import { Prisma } from "@prisma/client";
 
 const EarlyPaymentSchema = z.object({
   employeeId: z.string().min(1),
@@ -106,7 +106,7 @@ export async function POST(request: NextRequest) {
 
     // Create payment record
     const paymentAmount = validated.amount 
-      ? new Decimal(validated.amount)
+      ? new Prisma.Decimal(validated.amount)
       : calculation.netSalary;
     
     const payment = await prisma.salaryPayment.create({
@@ -169,7 +169,7 @@ export async function POST(request: NextRequest) {
     console.error('[Early Payment]', error);
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        errorResponse(ErrorCodes.BAD_REQUEST, error.errors[0].message),
+        errorResponse(ErrorCodes.BAD_REQUEST, error.issues[0].message),
         { status: getStatusCode(ErrorCodes.BAD_REQUEST) }
       );
     }

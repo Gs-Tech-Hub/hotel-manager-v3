@@ -7,7 +7,6 @@ generator client {
 
 datasource db {
   provider  = "postgresql"
-  url       = env("DATABASE_URL")
 }
 
 // ==================== ADMIN & AUTH ====================
@@ -2461,4 +2460,3 @@ model UnitStatusHistory {
   @@index([unitId, changedAt])
   @@map("unit_status_history")
 }
-

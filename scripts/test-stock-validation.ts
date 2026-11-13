@@ -7,9 +7,9 @@
  * 3. Stock quantity is displayed correctly to users
  */
 
-import { PrismaClient } from "@prisma/client";
+import { createPrismaClient } from "../lib/prisma-client";
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 async function testStockValidation() {
   console.log("🧪 Testing Stock Validation in POS Checkout\n");

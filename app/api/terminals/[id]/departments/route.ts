@@ -239,7 +239,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<Pa
   } catch (err) {
     console.error('Error updating terminal departments:', err);
     if (err instanceof z.ZodError) {
-      const errors = err.errors.reduce((acc: Record<string, string[]>, e) => {
+      const errors = err.issues.reduce((acc: Record<string, string[]>, e) => {
         const path = e.path.join('.');
         if (!acc[path]) acc[path] = [];
         acc[path].push(e.message);

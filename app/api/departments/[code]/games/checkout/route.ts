@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { Decimal } from '@prisma/client/runtime/library';
+import { Prisma } from "@prisma/client";
 import { prisma } from '@/lib/auth/prisma';
 import { successResponse, errorResponse, ErrorCodes } from '@/lib/api-response';
 import { extractUserContext } from '@/lib/user-context';
@@ -144,22 +144,22 @@ export async function POST(
     }
 
     // Final price calculation with current game count
-    let totalAmount = new Decimal(session.totalAmount || 0);
+    let totalAmount = new Prisma.Decimal(session.totalAmount || 0);
     
     if (session.service) {
       // Recalculate pricing from service based on final game count
       if (session.service.pricingModel === 'per_count' && session.service.pricePerCount) {
         // Price per game
-        totalAmount = new Decimal(session.service.pricePerCount).times(session.gameCount);
+        totalAmount = new Prisma.Decimal(session.service.pricePerCount).times(session.gameCount);
       } else if (session.service.pricingModel === 'per_time' && session.service.pricePerMinute) {
         // For per_time, calculate based on game count
         const minutesPerGame = 15;
         const totalMinutes = session.gameCount * minutesPerGame;
-        totalAmount = new Decimal(session.service.pricePerMinute).times(totalMinutes);
+        totalAmount = new Prisma.Decimal(session.service.pricePerMinute).times(totalMinutes);
       }
     }
 
-    // Convert Decimal to cents as integer for database
+    // Convert Prisma.Decimal to cents as integer for database
     const totalInCents = Math.round(totalAmount.toNumber() * 100);
 
     // Recalculate tax - dynamic, only when enabled

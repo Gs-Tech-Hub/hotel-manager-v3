@@ -232,7 +232,7 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     console.error('Error creating terminal:', err);
     if (err instanceof z.ZodError) {
-      const errors = err.errors.reduce((acc: Record<string, string[]>, e) => {
+      const errors = err.issues.reduce((acc: Record<string, string[]>, e) => {
         const path = e.path.join('.');
         if (!acc[path]) acc[path] = [];
         acc[path].push(e.message);

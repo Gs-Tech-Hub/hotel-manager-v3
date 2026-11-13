@@ -1,7 +1,7 @@
-import { PrismaClient } from '@prisma/client'
+import { createPrismaClient } from "../lib/prisma-client";
 import { transferService } from '@/services/inventory/transfer.service'
 
-const prisma = new PrismaClient()
+const prisma = createPrismaClient()
 
 async function main() {
   try {

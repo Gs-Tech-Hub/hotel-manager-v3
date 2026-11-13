@@ -216,7 +216,7 @@ export async function POST(
     console.error('[Salary Pay]', error);
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        errorResponse(ErrorCodes.BAD_REQUEST, error.errors[0].message),
+        errorResponse(ErrorCodes.BAD_REQUEST, error.issues[0].message),
         { status: getStatusCode(ErrorCodes.BAD_REQUEST) }
       );
     }

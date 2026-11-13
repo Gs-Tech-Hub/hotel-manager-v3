@@ -1,6 +1,6 @@
-import { PrismaClient } from '@prisma/client'
+import { createPrismaClient } from "../lib/prisma-client";
 
-const prisma = new PrismaClient()
+const prisma = createPrismaClient()
 
 function slugify(name: string) {
   return name

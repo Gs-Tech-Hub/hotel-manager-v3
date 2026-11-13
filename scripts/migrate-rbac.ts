@@ -10,9 +10,9 @@
  * Idempotent: Safe to run multiple times.
  */
 
-import { PrismaClient } from "@prisma/client";
+import { createPrismaClient } from "../lib/prisma-client";
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 const DEFAULT_PERMISSIONS = [
   // Dashboard & Analytics

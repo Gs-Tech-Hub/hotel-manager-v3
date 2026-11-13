@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/auth/prisma';
-import { Decimal } from '@prisma/client/runtime/library';
+import { Prisma } from "@prisma/client";
 
 export interface SalaryCalculationInput {
   employeeId: string;
@@ -11,14 +11,14 @@ export interface SalaryCalculationInput {
 
 export interface SalaryCalculationResult {
   userId: string;
-  grossSalary: Decimal;
-  totalDeductions: Decimal;
-  totalChargesDeductions: Decimal;
-  netSalary: Decimal;
+  grossSalary: Prisma.Decimal;
+  totalDeductions: Prisma.Decimal;
+  totalChargesDeductions: Prisma.Decimal;
+  netSalary: Prisma.Decimal;
   chargeDetails: {
-    pendingCharges: Decimal;
-    paidCharges: Decimal;
-    totalCharges: Decimal;
+    pendingCharges: Prisma.Decimal;
+    paidCharges: Prisma.Decimal;
+    totalCharges: Prisma.Decimal;
   };
   salaryDueDate: Date;
   payEarly: boolean;
@@ -29,9 +29,9 @@ export interface SalaryPeriod {
   periodStart: Date;
   periodEnd: Date;
   salaryDueDate: Date;
-  grossSalary: Decimal;
-  deductions: Decimal;
-  netSalary: Decimal;
+  grossSalary: Prisma.Decimal;
+  deductions: Prisma.Decimal;
+  netSalary: Prisma.Decimal;
   status: 'paid' | 'unpaid' | 'partial';
   paymentDate?: Date;
   paymentId?: string;
@@ -103,9 +103,9 @@ function addSalaryPeriod(
 }
 
 function calculateFrequencySalary(
-  baseSalary: Decimal,
+  baseSalary: Prisma.Decimal,
   salaryFrequency: string
-): Decimal {
+): Prisma.Decimal {
   switch (salaryFrequency) {
     case 'weekly':
       return baseSalary.div(4);
@@ -122,13 +122,13 @@ function calculateFrequencySalary(
  */
 async function calculateEmployeeCharges(
   employmentDataId: string
-): Promise<{ pending: Decimal; paid: Decimal; total: Decimal }> {
+): Promise<{ pending: Prisma.Decimal; paid: Prisma.Decimal; total: Prisma.Decimal }> {
   const charges = await prisma.employeeCharge.findMany({
     where: { employmentDataId },
   });
 
-  let pending = new Decimal(0);
-  let paid = new Decimal(0);
+  let pending = new Prisma.Decimal(0);
+  let paid = new Prisma.Decimal(0);
 
   for (const charge of charges) {
     if (charge.status === 'pending' || charge.status === 'partially_paid') {
@@ -193,14 +193,14 @@ export async function calculateEmployeeSalary(
   // Get baseSalary - but only pay if due
   let baseSalary = employmentData.salary;
   if (!isPaymentDue) {
-    baseSalary = new Decimal(0); // Not due yet, return zero
+    baseSalary = new Prisma.Decimal(0); // Not due yet, return zero
   }
 
   // Calculate charges
   const charges = await calculateEmployeeCharges(employmentData.id);
 
   // Calculate deductions - only apply if payment is due
-  let chargeDeductions = new Decimal(0);
+  let chargeDeductions = new Prisma.Decimal(0);
   if (isPaymentDue) {
     chargeDeductions = charges.pending;
   }
@@ -208,7 +208,7 @@ export async function calculateEmployeeSalary(
 
   // Calculate net salary
   const netSalaryValue = baseSalary.sub(totalDeductions);
-  const netSalary = Decimal.max(netSalaryValue, new Decimal(0)); // Cannot be negative
+  const netSalary = Prisma.Decimal.max(netSalaryValue, new Prisma.Decimal(0)); // Cannot be negative
 
   return {
     userId: input.employeeId,
@@ -282,7 +282,7 @@ export async function calculateEmployeeSalaryByDays(
   
   // ALWAYS calculate gross salary based on days worked (never return 0 for calculation)
   // The payEarly flag will indicate if payment can actually be processed
-  const grossSalary = perDayRate.mul(new Decimal(daysWorked));
+  const grossSalary = perDayRate.mul(new Prisma.Decimal(daysWorked));
 
   // Get employee summary for charges
   const employeeSummary = await prisma.employeeSummary.findUnique({
@@ -294,8 +294,8 @@ export async function calculateEmployeeSalaryByDays(
     where: { employmentDataId: employmentData.id },
   });
 
-  let pending = new Decimal(0);
-  let paid = new Decimal(0);
+  let pending = new Prisma.Decimal(0);
+  let paid = new Prisma.Decimal(0);
 
   for (const charge of charges) {
     if (charge.status === 'pending' || charge.status === 'partially_paid') {
@@ -306,7 +306,7 @@ export async function calculateEmployeeSalaryByDays(
   }
 
   // Calculate deductions - only apply if payment is due
-  let chargeDeductions = new Decimal(0);
+  let chargeDeductions = new Prisma.Decimal(0);
   if (isPaymentDue) {
     chargeDeductions = pending;
   }
@@ -314,7 +314,7 @@ export async function calculateEmployeeSalaryByDays(
 
   // Calculate net salary
   const netSalaryValue = grossSalary.sub(totalDeductions);
-  const netSalary = Decimal.max(netSalaryValue, new Decimal(0)); // Cannot be negative
+  const netSalary = Prisma.Decimal.max(netSalaryValue, new Prisma.Decimal(0)); // Cannot be negative
 
   return {
     userId: employeeId,
@@ -495,7 +495,7 @@ export async function getEmployeeSalarySchedule(
     });
 
     const payment = periodPayments.length > 0 ? periodPayments[0] : null;
-    const paidAmount = payment ? payment.netSalary : new Decimal(0);
+    const paidAmount = payment ? payment.netSalary : new Prisma.Decimal(0);
     const status: SalaryPeriod['status'] = payment
       ? payment.status === 'completed'
         ? 'paid'
@@ -507,8 +507,8 @@ export async function getEmployeeSalarySchedule(
       periodEnd: new Date(nextDue),
       salaryDueDate: new Date(nextDue),
       grossSalary,
-      deductions: payment ? payment.deductions : new Decimal(0),
-      netSalary: payment ? payment.netSalary : new Decimal(0),
+      deductions: payment ? payment.deductions : new Prisma.Decimal(0),
+      netSalary: payment ? payment.netSalary : new Prisma.Decimal(0),
       status,
       paymentDate: payment ? payment.paymentDate : undefined,
       paymentId: payment ? payment.id : undefined,
@@ -574,7 +574,7 @@ export async function getOutstandingSalary(
   }
 
   return {
-    outstanding: new Decimal(0),
+    outstanding: new Prisma.Decimal(0),
     isDue: false,
     dueDate: dueDateStart,
     details: null,

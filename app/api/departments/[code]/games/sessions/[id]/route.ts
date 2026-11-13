@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { Decimal } from '@prisma/client/runtime/library';
+import { Prisma } from "@prisma/client";
 import { prisma } from '@/lib/auth/prisma';
 import { successResponse, errorResponse, ErrorCodes } from '@/lib/api-response';
 import { extractUserContext, loadUserWithRoles } from '@/lib/user-context';
@@ -160,16 +160,16 @@ export async function PATCH(
       const newGameCount = session.gameCount + 1;
       
       // Calculate new price based on service pricing model
-      let newTotalAmount = new Decimal(session.totalAmount || 0);
+      let newTotalAmount = new Prisma.Decimal(session.totalAmount || 0);
       if (session.service) {
         if (session.service.pricingModel === 'per_count' && session.service.pricePerCount) {
           // Price per game
-          newTotalAmount = new Decimal(session.service.pricePerCount).times(newGameCount);
+          newTotalAmount = new Prisma.Decimal(session.service.pricePerCount).times(newGameCount);
         } else if (session.service.pricingModel === 'per_time' && session.service.pricePerMinute) {
           // For per_time, estimate price (15 minutes per game default)
           const minutesPerGame = 15;
           const totalMinutes = newGameCount * minutesPerGame;
-          newTotalAmount = new Decimal(session.service.pricePerMinute).times(totalMinutes);
+          newTotalAmount = new Prisma.Decimal(session.service.pricePerMinute).times(totalMinutes);
         }
       }
 
@@ -255,14 +255,14 @@ export async function PATCH(
       const newGameCount = Math.max(1, session.gameCount - 1);
 
       // Calculate new price based on service pricing model
-      let newTotalAmount = new Decimal(session.totalAmount || 0);
+      let newTotalAmount = new Prisma.Decimal(session.totalAmount || 0);
       if (session.service) {
         if (session.service.pricingModel === 'per_count' && session.service.pricePerCount) {
-          newTotalAmount = new Decimal(session.service.pricePerCount).times(newGameCount);
+          newTotalAmount = new Prisma.Decimal(session.service.pricePerCount).times(newGameCount);
         } else if (session.service.pricingModel === 'per_time' && session.service.pricePerMinute) {
           const minutesPerGame = 15;
           const totalMinutes = newGameCount * minutesPerGame;
-          newTotalAmount = new Decimal(session.service.pricePerMinute).times(totalMinutes);
+          newTotalAmount = new Prisma.Decimal(session.service.pricePerMinute).times(totalMinutes);
         }
       }
 
