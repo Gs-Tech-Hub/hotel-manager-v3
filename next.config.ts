@@ -2,7 +2,10 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
 
-const lucideReactPackagePath = fileURLToPath(import.meta.resolve("lucide-react"));
+const resolvedLucideReactPath = import.meta.resolve("lucide-react");
+const lucideReactPackagePath = resolvedLucideReactPath.startsWith("file:")
+	? fileURLToPath(resolvedLucideReactPath)
+	: resolvedLucideReactPath;
 const lucideReactPackageRoot = dirname(dirname(dirname(lucideReactPackagePath)));
 const lucideReactEsmEntry = resolve(
 	lucideReactPackageRoot,
