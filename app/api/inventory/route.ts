@@ -206,31 +206,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const initialQuantity = body.quantity === undefined ? 0 : Number(body.quantity);
-    if (!Number.isInteger(initialQuantity) || initialQuantity < 0) {
+    if (body.quantity !== undefined && (typeof body.quantity !== 'number' || body.quantity !== 0)) {
       return sendError(
         ErrorCodes.VALIDATION_ERROR,
-        'Initial quantity must be a non-negative whole number'
+        'New inventory items start with zero stock. Add stock after creating the item.'
       );
-    }
-
-    let departmentId: string | undefined;
-    if (initialQuantity > 0) {
-      if (!body.departmentCode) {
-        return sendError(
-          ErrorCodes.VALIDATION_ERROR,
-          'Select a department before creating inventory with an initial quantity'
-        );
-      }
-
-      const department = await prisma.department.findFirst({
-        where: { code: body.departmentCode },
-        select: { id: true },
-      });
-      if (!department) {
-        return sendError(ErrorCodes.VALIDATION_ERROR, 'Selected department was not found');
-      }
-      departmentId = department.id;
     }
 
     // Auto-generate SKU if not provided (category + timestamp)
@@ -269,40 +249,18 @@ export async function POST(req: NextRequest) {
       inventoryTypeId = defaultType.id;
     }
 
-    const item = await prisma.$transaction(async (tx) => {
-      const createdItem = await tx.inventoryItem.create({
-        data: {
-          name: body.name,
-          sku,
-          category: body.category,
-          unitPrice: Number(body.unitPrice), // Forms send prices in cents
-          quantity: initialQuantity,
-          description: body.description || null,
-          itemType: body.itemType || null,
-          inventoryTypeId,
-          isActive: true,
-        },
-      });
-
-      if (departmentId && initialQuantity > 0) {
-        await tx.departmentInventory.create({
-          data: {
-            departmentId,
-            inventoryItemId: createdItem.id,
-            quantity: initialQuantity,
-          },
-        });
-        await tx.inventoryMovement.create({
-          data: {
-            inventoryItemId: createdItem.id,
-            movementType: 'in',
-            quantity: initialQuantity,
-            reason: 'Initial stock on inventory creation',
-          },
-        });
-      }
-
-      return createdItem;
+    const item = await prisma.inventoryItem.create({
+      data: {
+        name: body.name,
+        sku,
+        category: body.category,
+        unitPrice: Number(body.unitPrice), // Forms send prices in cents
+        quantity: 0,
+        description: body.description || null,
+        itemType: body.itemType || null,
+        inventoryTypeId,
+        isActive: true,
+      },
     });
 
     if (!item) {

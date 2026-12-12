@@ -56,7 +56,7 @@ export default function InventoryPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
-  const [formData, setFormData] = useState({ name: '', sku: '', category: '', quantity: '0', unitPrice: '0', unit: 'pieces' })
+  const [formData, setFormData] = useState({ name: '', sku: '', category: '', unitPrice: '0', unit: 'pieces' })
   const [formLoading, setFormLoading] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [categories, setCategories] = useState<string[]>([])
@@ -180,10 +180,8 @@ export default function InventoryPage() {
           name: formData.name,
           sku: finalSku,
           category: formData.category,
-          quantity: Number(formData.quantity),
           unitPrice: Number(formData.unitPrice),
           itemType: formData.unit,  // Save unit type (pieces, bottles, liters, etc.)
-          departmentCode: selectedDept,
         }),
       })
       const json = await res.json()
@@ -191,7 +189,7 @@ export default function InventoryPage() {
         const errMsg = json?.error || json?.message || `Failed to create item (${res.status})`
         throw new Error(errMsg)
       }
-      setFormData({ name: '', sku: '', category: '', quantity: '0', unitPrice: '0', unit: 'pieces' })
+      setFormData({ name: '', sku: '', category: '', unitPrice: '0', unit: 'pieces' })
       setShowForm(false)
       await fetchItems(selectedDept)
     } catch (err: any) {
@@ -219,11 +217,6 @@ export default function InventoryPage() {
         )
       ) as string[]
       setCategories(cats)
-      // if a department is currently selected, prefill the category to its mapped value
-      if (selectedDept) {
-        const mapped = mapDeptCodeToCategory(selectedDept)
-        if (mapped) setFormData((f) => ({ ...f, category: mapped }))
-      }
     } catch (err) {
       console.warn('Could not load departments for inventory filter', err)
     }
@@ -289,19 +282,6 @@ export default function InventoryPage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-
-  // when selected department changes, prefill category in form to keep categorization strict
-  useEffect(() => {
-    if (!selectedDept) return
-    const mapped = mapDeptCodeToCategory(selectedDept)
-    if (mapped) {
-      setFormData((f) => ({ ...f, category: mapped }))
-      // auto-generate SKU when category is set via department selection
-      if (autoGenSku) {
-        setFormData((f) => ({ ...f, sku: generateSku(mapped) }))
-      }
-    }
-  }, [selectedDept])
 
   // Handle manual search button click
   const handleSearchClick = async () => {
@@ -667,14 +647,7 @@ export default function InventoryPage() {
               </div>
             </div>
 
-            {/* QUANTITY & UNIT - AFTER PRICE */}
-            <input
-              type="number"
-              placeholder="Quantity"
-              value={formData.quantity}
-              onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
-              className="border rounded px-3 py-2"
-            />
+            {/* UNIT */}
             <div>
               <select
                 value={formData.unit}
@@ -693,6 +666,9 @@ export default function InventoryPage() {
               </select>
             </div>
           </div>
+          <p className="text-sm text-muted-foreground">
+            New items start with zero stock. Add stock after creation using the item&apos;s stock adjustment or transfer workflow.
+          </p>
           <div className="flex gap-2">
             <button
               onClick={handleCreateInventoryItem}
