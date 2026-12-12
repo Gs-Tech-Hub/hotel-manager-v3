@@ -222,9 +222,36 @@ function getAvailableQuickActions(user: ReturnType<typeof useAuth>["user"]): Qui
 
 export default function DashboardPage() {
 	const { user } = useAuth();
+	const [organisationName, setOrganisationName] = useState("");
 	const [metrics, setMetrics] = useState<any>(null);
 	const [loading, setLoading] = useState(false);
 	const [stats, setStats] = useState(statsBySection);
+	const dashboardTitle = organisationName ? `${organisationName} Dashboard` : "Dashboard";
+
+	useEffect(() => {
+		let isMounted = true;
+
+		const fetchOrganisationName = async () => {
+			try {
+				const response = await fetch("/api/settings/organisation", { credentials: "include" });
+				if (!response.ok) {
+					throw new Error(`Failed to fetch organisation info (${response.status})`);
+				}
+
+				const organisation = await response.json();
+				if (isMounted && typeof organisation?.name === "string") {
+					setOrganisationName(organisation.name.trim());
+				}
+			} catch (error) {
+				console.error("Failed to load organisation name:", error);
+			}
+		};
+
+		void fetchOrganisationName();
+		return () => {
+			isMounted = false;
+		};
+	}, []);
 
 	// Fetch analytics data on mount
 	useEffect(() => {
@@ -313,7 +340,7 @@ export default function DashboardPage() {
 		return (
 			<div className="space-y-8">
 				<div className="flex flex-col gap-2">
-					<h1 className="text-4xl font-bold tracking-tight">Dashboard</h1>
+					<h1 className="text-4xl font-bold tracking-tight">{dashboardTitle}</h1>
 					<p className="text-muted-foreground text-lg">
 						Welcome back, {user.firstName || 'User'}! 
 					</p>
@@ -347,7 +374,7 @@ export default function DashboardPage() {
 		<div className="space-y-8">
 			{/* Header Section */}
 			<div className="flex flex-col gap-2">
-				<h1 className="text-4xl font-bold tracking-tight">Dashboard</h1>
+				<h1 className="text-4xl font-bold tracking-tight">{dashboardTitle}</h1>
 				<p className="text-muted-foreground text-lg">
 					Welcome back! Here&apos;s an overview of your data.
 				</p>

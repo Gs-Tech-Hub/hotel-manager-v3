@@ -1,10 +1,9 @@
 "use client"
 
-import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useCallback, useEffect, useState } from 'react'
+import { useParams, useRouter } from 'next/navigation'
 import { getDisplayUnit, formatQuantityWithUnit } from '@/lib/unit-mapper'
 import { formatTablePrice } from '@/lib/formatters'
-import { normalizeToCents } from '@/lib/price'
 import { Trash2, Edit2 } from 'lucide-react'
 
 type Movement = {
@@ -26,13 +25,10 @@ type ItemDetail = {
   movements?: Movement[]
 }
 
-export default function InventoryDetail(...args: any[]) {
-  // Accept flexible args to satisfy Next.js generated PageProps typing variations
-  const maybeProps = args[0] || {};
-  const params = maybeProps.params || {};
-  const id = params.id || (typeof maybeProps === 'string' ? maybeProps : undefined);
+export default function InventoryDetail() {
+  const { id } = useParams<{ id: string }>()
   const [item, setItem] = useState<ItemDetail | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [restockQty, setRestockQty] = useState<number>(0)
   const [isEditing, setIsEditing] = useState(false)
@@ -41,7 +37,7 @@ export default function InventoryDetail(...args: any[]) {
   const [editError, setEditError] = useState<string | null>(null)
   const router = useRouter()
 
-  const fetchItem = async () => {
+  const fetchItem = useCallback(async () => {
     setLoading(true)
     setError(null)
     try {
@@ -56,9 +52,9 @@ export default function InventoryDetail(...args: any[]) {
     } finally {
       setLoading(false)
     }
-  }
+  }, [id])
 
-  useEffect(() => { if (id) fetchItem() }, [id])
+  useEffect(() => { if (id) fetchItem() }, [fetchItem, id])
 
   const handleEditClick = () => {
     if (item) {

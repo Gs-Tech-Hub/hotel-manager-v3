@@ -183,6 +183,7 @@ export default function InventoryPage() {
           quantity: Number(formData.quantity),
           unitPrice: Number(formData.unitPrice),
           itemType: formData.unit,  // Save unit type (pieces, bottles, liters, etc.)
+          departmentCode: selectedDept,
         }),
       })
       const json = await res.json()

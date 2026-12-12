@@ -38,6 +38,7 @@ yarn-error.log*
 .env.production.local
 .env
 .env.remote
+.env.demo
 
 # vercel
 .vercel
